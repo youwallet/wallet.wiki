@@ -22,5 +22,7 @@ https://web3js.readthedocs.io/en/v1.2.1/getting-started.html#adding-web3-js
 ### 一段 JS 调用合约的示例代码
 [[一段 JS 调用合约的示例代码]]
 
+### 以太坊学习资料
+https://ethfans.org/wikis/%E4%BB%A5%E5%A4%AA%E5%9D%8A%E7%99%BD%E7%9A%AE%E4%B9%A6
 
 
