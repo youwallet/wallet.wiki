@@ -33,6 +33,7 @@ contract tokend address: 0x2e01154391F7dcBf215c77DBd7fF3026Ea7514ce
 ```
 
 ### 接口
+```
 -------------------------------------------------------------------------
 说明:
 1. 接口中标名 W 的，表示该操作会有写链操作,需要对交易进行签名，消耗一定的gas
@@ -307,7 +308,5 @@ function approve(address spender, uint256 value);
  * uint256 value: 代理额度
  */
 function allowance(address owner, address spender);
-
-```
 
 ```
