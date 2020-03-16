@@ -275,6 +275,14 @@ function approveDelegate(address delegate);
  */
 function revokeDelegate(address delegate);
 
+/* 获取订单状态
+ * od_hash: 订单哈希值
+ *
+ * 返回值：
+ * bool flag: 1 表示订单取消, 0 表示订单未取消(或者没有这个订单) 
+ */
+function cancelled(bytes32 od_hash);
+
 -------------------------------------------------------------------------
 ERC20-token 接口
 -------------------------------------------------------------------------
