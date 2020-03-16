@@ -38,6 +38,8 @@ contract tokend address: 0x2e01154391F7dcBf215c77DBd7fF3026Ea7514ce
 
 ### 接口
 ```
+
+
 -------------------------------------------------------------------------
 说明:
 1. 接口中标名 W 的，表示该操作会有写链操作,需要对交易进行签名，消耗一定的gas
@@ -110,8 +112,19 @@ struct Queue{
     bytes32 end;
 }
 
+/* 订单深度条目
+ * baseTokenAmount, quoteTokenAmount: 由这两个算出价格 = quoteTokenAmount / baseTokenAmount
+ * amount: base-token 数量
+ **/
+struct OrderItem
+{
+    uint256 baseTokenAmount;
+    uint256 quoteTokenAmount;
+    uint256 amount;
+}
+
 -------------------------------------------------------------------------
-TempMatch 接口
+YouMatch 接口
 -------------------------------------------------------------------------
 
 /* 发起订单 - W
@@ -173,6 +186,21 @@ function buyQueue(bytes32 bq_hash);
  * */
 function cancelOrder(OrderParam orderParam, OrderAddressSet orderAddressSet);
 
+/* 取消订单 - W
+ * bq_hash: base-token/quote-token 哈希值
+ * od_hash: 订单哈希值
+ * is_sell: true 为卖单，false为买单
+ */
+function cancelOrder2(bytes32 bq_hash, bytes32 od_hash, bool is_sell);
+
+/* 订单状态
+ * od_hash: 订单哈希值
+ *
+ * 返回值:
+ * bool flag: 1 表示订单存在(挂单中), 0 表示不存在(未挂单、取消、订单完全匹配)
+ */
+function orderFlag(bytes32 od_hash);
+
 
 /* 获取订单参数中的data - R
  * is_sell: true 为卖单, false 为买单
@@ -212,6 +240,17 @@ function delConfiguration(string key);
  */
 function configurations(string key);
 
+/* 获取深度列表 - R
+ * bq-hash: base-quote token hash
+ *
+ * 返回值:
+ * od_list_sell: OrderItem 数组
+ * od_list_buy: OrderItem 数组
+ *
+ * 注意：返回值数组固定大小是10个，返回的OrderItem中任意一个参数为0，表示结束。
+ */
+function getOrderDepth(bytes32 bq_hash);
+
 -------------------------------------------------------------------------
 HybridExchange 接口
 -------------------------------------------------------------------------
@@ -224,14 +263,14 @@ HybridExchange 接口
  */
 function filled(bytees32 od_hash);
 
-/* relayer授权TempMatch合约撮合订单，需要用relayer账户调用 - W
- * delegate: 委托合约地址，这里需要使用TempMatch合约
+/* relayer授权YouMatch合约撮合订单，需要用relayer账户调用 - W
+ * delegate: 委托合约地址，这里需要使用YouMatch合约
  *
  */
 function approveDelegate(address delegate);
 
-/* relayer收回授权TempMatch合约撮合订单，需要用relayer账户调用 - W
- * delegate: 委托合约地址，这里需要使用TempMatch合约
+/* relayer收回授权YouMatch合约撮合订单，需要用relayer账户调用 - W
+ * delegate: 委托合约地址，这里需要使用YouMatch合约
  *
  */
 function revokeDelegate(address delegate);
