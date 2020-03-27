@@ -39,7 +39,6 @@ contract tokend address: 0x2e01154391F7dcBf215c77DBd7fF3026Ea7514ce
 ### 接口
 ```
 
-
 -------------------------------------------------------------------------
 说明:
 1. 接口中标名 W 的，表示该操作会有写链操作,需要对交易进行签名，消耗一定的gas
@@ -100,27 +99,33 @@ struct QueueElem {
 }
 
 /* 队列信息
- * elems: 订单队列QueueElem
  * start: 订单队列中第一个订单的订单哈希值
  * end: 订单队列中最后一个订单的订单哈希值
+ * length: queue length
  *
  * 说明，该结构配合sellQueue和buyQueue可以获得卖单和买单的完整队列。
+ *
+ * M 20200328
  */
 struct Queue{
-    mapping(bytes32 => QueueElem) elems;
     bytes32 start;
     bytes32 end;
+    uint256 length;
 }
 
 /* 订单深度条目
  * baseTokenAmount, quoteTokenAmount: 由这两个算出价格 = quoteTokenAmount / baseTokenAmount
  * amount: base-token 数量
+ * is_sell: true for sell, false for buy
+ *
+ * M 20200328
  **/
 struct OrderItem
 {
     uint256 baseTokenAmount;
     uint256 quoteTokenAmount;
     uint256 amount;
+    bool is_sell;
 }
 
 -------------------------------------------------------------------------
@@ -131,15 +136,18 @@ YouMatch 接口
  * takerOrderParam: 订单参数
  * orderAddressSet: 订单地址集合
  * */
-function takeOrder(OrderParam takerOrderParam, OrderAddressSet orderAddressSet);
+function takeOrder(OrderParam taker, OrderAddressSet orderAddressSet);
 
 /* 获取订单相关hash值 - R
  * orderParam: 订单参数
  * orderAddressSet: 订单地址集合
  *
  * 返回值
- * bq_hash: base-token/quote-token 哈希值
+ * bq_hash: base-token/quote-token buy  哈希值
+ * sq_hash: base-token/quote-token sell 哈希值
  * od_hash: 订单哈希值
+ *
+ * M 20200328
  * */
 function getBQODHash(OrderParam orderParam, OrderAddressSet orderAddressSet);
 
@@ -149,34 +157,50 @@ function getBQODHash(OrderParam orderParam, OrderAddressSet orderAddressSet);
  * is_sell 为true时是卖单，false是买单
  *
  * 返回值
- * bq_hash: base-quote token 哈希值
+ * que_hash: base-quote token 哈希值
  * od_hash: 订单列表第一个订单的哈希值
+ *
+ * M 20200328
  */
 function getOrderQueueInfo(address baseToken, address quoteToken, bool is_sell);
 
 /* 获取订单信息 - R
- * bq_hash: base-token/quote-token 哈希值
  * od_hash: 订单哈希值
- * is_sell: true 为卖单，false为买单
  *
  * 返回值：
  * 订单信息 QueueElem(参考该结构体)
+ *
+ * M 20200328
  * */
-function getOrderInfo(bytes32 bq_hash, bytes32 od_hash, bool is_sell);
+function getOrderInfo(bytes32 od_hash);
 
 /* 获取卖单队列 - R
  * bq_hash: base-token/quote-token 哈希值
  *
  * 返回值:
  * 队列信息 Queue(参考该结构体)
+ *
+ * A 20200328
  */
-function sellQueue(bytes32 bq_hash);
+function queus(bytes32 bq_hash);
 
-/* 获取买单队列 - R
+/* 获取卖单队列 - R  DEPRECATED
  * bq_hash: base-token/quote-token 哈希值
  *
  * 返回值:
  * 队列信息 Queue(参考该结构体)
+ *
+ * D 20200328
+ */
+function sellQueue(bytes32 bq_hash);
+
+/* 获取买单队列 - R  DEPRECATED
+ * bq_hash: base-token/quote-token 哈希值
+ *
+ * 返回值:
+ * 队列信息 Queue(参考该结构体)
+ *
+ * D 20200328
  */
 function buyQueue(bytes32 bq_hash);
 
@@ -184,20 +208,23 @@ function buyQueue(bytes32 bq_hash);
  * orderParam: order信息
  * orderAddressSet: 订单地址集合
  * */
-function cancelOrder(OrderParam orderParam, OrderAddressSet orderAddressSet);
+function cancelOrder(OrderParam order, OrderAddressSet orderAddressSet);
 
 /* 取消订单 - W
- * bq_hash: base-token/quote-token 哈希值
+ * que_hash: base-token/quote-token 哈希值  买或卖
  * od_hash: 订单哈希值
- * is_sell: true 为卖单，false为买单
+ *
+ * M 20200328
  */
-function cancelOrder2(bytes32 bq_hash, bytes32 od_hash, bool is_sell);
+function cancelOrder2(bytes32 que_hash, bytes32 od_hash);
 
-/* 订单状态
+/* 订单状态 DEPRECATED
  * od_hash: 订单哈希值
  *
  * 返回值:
  * bool flag: 1 表示订单存在(挂单中), 0 表示不存在(未挂单、取消、订单完全匹配)
+ *
+ * D 20200328
  */
 function orderFlag(bytes32 od_hash);
 
@@ -241,7 +268,8 @@ function delConfiguration(string key);
 function configurations(string key);
 
 /* 获取深度列表 - R
- * bq-hash: base-quote token hash
+ * sq_hash: base-token/quote-token sell 哈希值
+ * bq_hash: base-token/quote-token buy 哈希值
  *
  * 返回值:
  * od_list_sell: OrderItem 数组
@@ -249,7 +277,7 @@ function configurations(string key);
  *
  * 注意：返回值数组固定大小是10个，返回的OrderItem中任意一个参数为0，表示结束。
  */
-function getOrderDepth(bytes32 bq_hash);
+function getOrderDepth(bytes32 sq_hash, bytes32, bq_hash);
 
 -------------------------------------------------------------------------
 HybridExchange 接口
@@ -279,7 +307,7 @@ function revokeDelegate(address delegate);
  * od_hash: 订单哈希值
  *
  * 返回值：
- * bool flag: 1 表示订单取消, 0 表示订单未取消(或者没有这个订单) 
+ * bool flag: 1 表示订单取消, 0 表示订单未取消(或者没有这个订单)
  */
 function cancelled(bytes32 od_hash);
 
