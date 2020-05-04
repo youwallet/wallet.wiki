@@ -25,9 +25,6 @@
 
 <img src="https://github.com/youwallet/wallet/blob/master/screenshots/%E6%B7%BB%E5%8A%A0TOKEN.gif" width = "294" height = "486" div align=middle />
 
-* 转帐收款
-
-
 
 # 去中心化币币交易
 `通过去中心化的撮合交易，实现ETH任意代币间的币币兑换，不再需要通过中心化交易所`
