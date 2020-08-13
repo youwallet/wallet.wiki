@@ -131,7 +131,8 @@ struct OrderItem
 }
 
 /* 订单状态
- * ORDER_OK 订单完成，完全匹配以后挂单。
+ * ORDER_NONE 未查询到订单。
+ * ORDER_OK 订单完成，完全匹配已有挂单。
  * ORDER_PENDING  挂弹中，订单未完全匹配。
  * ORDER_FINISHED 订单完成，上个状态为ORDER_PENDING。
  * ORDER_EXPIRED 订单超时，订单超时为匹配，上个状态为ORDER_PENDING。
@@ -139,6 +140,7 @@ struct OrderItem
  * ORDER_REMOVED 订单移除，账户余额不足被移除，上个状态为ORDER_PENDING。
  */
 enum OrderFlag{
+    ORDER_NONE,
     ORDER_OK,
     ORDER_PENDING,
     ORDER_FINISHED,
